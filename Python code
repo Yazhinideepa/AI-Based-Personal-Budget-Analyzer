@@ -1,0 +1,47 @@
+#Import libraries
+import antigravity import pandas as pd import numpy as np import matplotlib.pyplot as plt import seaborn as sns
+from google.colab import files uploaded = files.upload()
+df = pd.read_csv("personal_budget_synthetic_dataset.csv")
+df.head()
+
+#Data Overview
+df.info()
+df.describe()
+category_spending = df.groupby("Category")["Amount"].sum()
+category_spending.plot(kind="bar", figsize=(8,5)) plt.title("Spending by Category") plt.ylabel("Amount") plt.show()
+df["Date"] = pd.to_datetime(df["Date"])
+df["Month"] = df["Date"].dt.month
+monthly_spending = df.groupby("Month")["Amount"].sum()
+monthly_spending.plot(marker="o") plt.title("Monthly Spending Trend") plt.show()
+print(df.columns)
+total_expense = df[df["Income or Expense"]=="Expense"]["Amount"].sum()
+total_budget = df["Monthly Budget"].mean()
+print("Total Expense:", total_expense) print("Average Monthly Budget:", total_budget)
+
+#AI Financial Insight
+avg_expense = df[df["Income or Expense"]=="Expense"]["Amount"].mean()
+print("Average Expense per Transaction:", avg_expense)
+if avg_expense > 2000: print("Recommendation: Reduce discretionary spending.") else: print("Spending level is healthy.")
+df.to_csv("processed_budget_data.csv", index=False)
+import pandas as pd
+df = pd.read_csv("personal_budget_synthetic_dataset.csv")
+
+#Monthly Expense Comparison
+Ensure Date is datetime
+df["Date"] = pd.to_datetime(df["Date"], errors='coerce')
+
+Extract Month-Year
+df["Month_Year"] = df["Date"].dt.to_period("M")
+
+Filter only expenses
+expense_df = df[df["Income or Expense"] == "Expense"]
+
+Group by Month
+monthly_expense = expense_df.groupby("Month_Year")["Amount"].sum().sort_index()
+print("Monthly Expenses:\n") print(monthly_expense)
+
+Compare with previous month
+print("\nSpending Result:\n")
+for i in range(1, len(monthly_expense)): current = monthly_expense.iloc[i] previous = monthly_expense.iloc[i-1]
+if current < previous: print(f"{monthly_expense.index[i]} → Saved money compared to previous month") elif current > previous: print(f"{monthly_expense.index[i]} → Overspent compared to previous month") else: print(f"{monthly_expense.index[i]} → Spending remained the same")
+monthly_expense.plot(marker="o", figsize=(8,5)) plt.title("Monthly Expense Comparison") plt.ylabel("Expense") plt.xlabel("Month") plt.show()
